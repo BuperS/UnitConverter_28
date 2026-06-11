@@ -1,15 +1,16 @@
 import re
 
+REGISTER_UNIT_PATTERN = re.compile(
+    r"1\s+(\w+)\s*=\s*([\d.]+)\s+meter",
+    re.IGNORECASE,
+)
+
 
 def register_unit(grid: dict) -> dict:
     expr = grid["expr"].strip()
     registry = dict(grid["registry"])
 
-    match = re.match(
-        r"1\s+(\w+)\s*=\s*([\d.]+)\s+meter",
-        expr,
-        re.IGNORECASE,
-    )
+    match = REGISTER_UNIT_PATTERN.match(expr)
     if not match:
         return {
             "status": "fail",

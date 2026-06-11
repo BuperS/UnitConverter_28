@@ -1,10 +1,9 @@
 import pytest
 
+from entity.constants import DEFAULT_REGISTRY
 from entity.conversion import convert_length
 from entity.formatting import format_output
 from tests._approval import assert_matches_golden, format_conversions
-
-DEFAULT_REGISTRY = {"meter": 1.0, "feet": 3.28084, "yard": 1.09361}
 
 GOLDEN_TC_1A = "tc_1a_meter_1_conversions.approved.txt"
 GOLDEN_TC_1D = "tc_1d_meter_2_5_table.approved.txt"

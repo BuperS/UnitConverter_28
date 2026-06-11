@@ -1,12 +1,13 @@
+def _fail(*lines: str) -> dict:
+    return {"status": "fail", "failed_lines": list(lines)}
+
+
 def validate_input(grid: dict) -> dict:
     raw = grid["raw"]
     registry = grid["registry"]
 
     if ":" not in raw:
-        return {
-            "status": "fail",
-            "failed_lines": ["Invalid format. Use unit:value (ex: meter:2.5)"],
-        }
+        return _fail("Invalid format. Use unit:value (ex: meter:2.5)")
 
     unit, _, value_str = raw.partition(":")
     unit = unit.strip()
@@ -15,22 +16,13 @@ def validate_input(grid: dict) -> dict:
     try:
         value = float(value_str)
     except ValueError:
-        return {
-            "status": "fail",
-            "failed_lines": [f"Invalid number: {value_str}"],
-        }
+        return _fail(f"Invalid number: {value_str}")
 
     if value < 0:
-        return {
-            "status": "fail",
-            "failed_lines": [f"Negative value not allowed: {value}"],
-        }
+        return _fail(f"Negative value not allowed: {value}")
 
     if unit not in registry:
-        return {
-            "status": "fail",
-            "failed_lines": [f"Unknown unit: {unit}"],
-        }
+        return _fail(f"Unknown unit: {unit}")
 
     return {
         "status": "pass",

@@ -1,6 +1,5 @@
+from entity.constants import DEFAULT_REGISTRY
 from entity.validation import validate_input
-
-DEFAULT_REGISTRY = {"meter": 1.0, "feet": 3.28084, "yard": 1.09361}
 
 
 def test_tc_2a_missing_colon_rejected():

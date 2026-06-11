@@ -1,10 +1,9 @@
 import pytest
 
+from entity.constants import DEFAULT_REGISTRY
 from entity.conversion import convert_length
 from entity.registration import register_unit
 from entity.validation import validate_input
-
-DEFAULT_REGISTRY = {"meter": 1.0, "feet": 3.28084, "yard": 1.09361}
 
 
 def test_tc_3a_existing_units_unchanged_after_cubit_registration():

@@ -30,6 +30,7 @@
 | F3 `register_unit` | `entity/registration.py` | B |
 | F4 `load_config` | `entity/config.py` | B |
 | F5 `format_output` | `entity/formatting.py` | B |
+| 상수 SSOT | `entity/constants.py` | B |
 | CLI `run_conversion` 등 | `boundary/cli.py` | A |
 
 ### F1. `validateInput(raw: str, registry) → Result`
@@ -93,7 +94,7 @@
 | format | 규칙 |
 |--------|------|
 | **table** (기본·핵심) | `{source_value} {source_unit} = {rounded} {target_unit}` 한 줄씩; **표시 소수 1자리** (README 예시) |
-| json / csv | 추가 요구 — 핵심 가치 아님([PRD §4](./PRD.md#4-표면-문제--이번-프로젝트에서-하지-않을-것)); 내부값 또는 동일 반올림 규칙 중 하나로 통일 |
+| json / csv | table과 **동일 반올림** (`DISPLAY_DECIMALS`); assert는 [§4 F5-extra](#f5-extra--출력-포맷-jsoncsv-추가-경로) |
 
 **table 예시 (`meter:2.5`):**
 
@@ -134,15 +135,18 @@ python UnitConverter.py [--config PATH] [--format table|json|csv]
 
 | TC | 파일 (Track B) | 함수 |
 |----|----------------|------|
-| TC-1* | `tests/entity/test_conversion.py` | `convert_length`, `format_output` |
+| TC-1* | `tests/entity/test_conversion.py` | `convert_length`, `format_output` (table) |
 | TC-2* | `tests/entity/test_validation.py` | `validate_input` |
 | TC-3* | `tests/entity/test_regression.py` | `register_unit`, `convert_length` |
 | F4 | `tests/entity/test_config.py` | `load_config` |
+| F5-extra | `tests/entity/test_formatting_extra.py` | `format_output` (json, csv) |
+| F3-extra | `tests/entity/test_registration_extra.py` | `register_unit` (실패 expr) |
 
 | U-ID | 파일 (Track A) | 시나리오 |
 |------|----------------|----------|
 | U-CLI-01 | `tests/boundary/test_u_cli_01.py` | 유효 입력 → table golden 출력 |
 | U-CLI-02 | `tests/boundary/test_u_cli_02.py` | 형식 오류 → fail |
+| U-CLI-03 | `tests/boundary/test_u_cli_03.py` | 유효 입력 → json 출력 (반올림) |
 | U-REG-01 | `tests/boundary/test_u_cli_02.py` | 빈 등록 → 기본 registry |
 
 **Golden Master:** `tests/golden/*.approved.txt` · `tests/_approval.py`
@@ -160,6 +164,15 @@ python -m pytest tests/boundary/ -v  # Track A
 | TC-1b | `feet:3.28084` → meter | ≈ `1.0` |
 | TC-1c | 동일 입력 2회 | F2 결과 **완전 동일** (재현성) |
 | TC-1d | `meter:2.5` → F5 table | `8.2 feet`, `2.7 yard` 포함 (표시 1자리) |
+
+### F5-extra — 출력 포맷 json·csv (추가 경로)
+
+> table과 **동일 반올림** (`DISPLAY_DECIMALS` = 1자리). [PRD §4](./PRD.md#4-표면-문제--이번-프로젝트에서-하지-않을-것) 부가 요구.
+
+| ID | 입력 | assert |
+|----|------|--------|
+| F5-extra-json | `meter:2.5` → F5 `format=json` | `status: pass`; JSON `source_unit`=`meter`, `source_value`=`2.5`; `conversions.feet`=`8.2`, `conversions.yard`=`2.7` |
+| F5-extra-csv | `meter:2.5` → F5 `format=csv` | `status: pass`; 헤더 `source_unit,source_value,target_unit,converted_value`; `meter,2.5,feet,8.2`·`meter,2.5,yard,2.7` 행 포함 |
 
 ### TC-2 — 입력 검증 (성공 기준 #2)
 
@@ -179,6 +192,21 @@ python -m pytest tests/boundary/ -v  # Track A
 | TC-3c | 단위 추가 후 | **TC-1·TC-2 전체** 재실행 통과 |
 
 > OCP(기존 코드 변경 최소)는 **구조·리뷰**로 검증; 런타임 I/O 계약 밖. TC-3c가 회귀를 자동화한다.
+
+### F3-extra — 단위 등록 실패 (추가 경로)
+
+| ID | 입력 | assert |
+|----|------|--------|
+| F3-extra | F3 `expr` = `not a valid registration` | `status: fail`; `failed_lines`에 `Invalid registration` 포함; registry **불변** |
+
+### U-CLI — boundary 오케스트레이션 (Track A)
+
+| ID | 시나리오 | assert |
+|----|----------|--------|
+| U-CLI-01 | `run_conversion("meter:2.5", registry, "table")` | `status: pass`; golden table 출력 일치 |
+| U-CLI-02 | `run_conversion("meter", registry, "table")` | `status: fail`; 형식 오류 |
+| U-CLI-03 | `run_conversion("meter:2.5", registry, `"json")` | `status: pass`; JSON `conversions.feet`=`8.2`, `conversions.yard`=`2.7` |
+| U-REG-01 | `build_registry(register_expr="")` | 기본 3단위 registry 유지 |
 
 ---
 
