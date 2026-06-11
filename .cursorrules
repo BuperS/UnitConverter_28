@@ -1,0 +1,41 @@
+# UnitConvers — Cursor Rules
+
+## 도메인
+- 길이 단위 변환 CLI. 기준축 meter; 기본 단위 meter / feet / yard.
+- 비율: `1 meter = 3.28084 feet`, `1 meter = 1.09361 yard`. feet↔yard는 meter 경유.
+- 범위·성공 기준: `docs/PRD.md`. 입력→출력·TC: `docs/FUNCTION_CONTRACT.md`.
+- 표면 문제(㎡↔평 전용 앱, PyQt UI, Mom Test 자체가 목표)는 범위 밖.
+
+## 함수 계약 (API)
+- 모든 공개 함수는 **grid(입력)** → **결과 dict** 형태를 따른다.
+- 결과 스키마: `{ "status": "pass" | "fail" | "incomplete", "failed_lines": [...] }`
+  - `pass`: 계약 충족. 부가 데이터(변환값·메시지)는 별도 키로 반환 가능.
+  - `fail`: 검증·파싱·미등록 단위 등 계약 위반. `failed_lines`에 사유 1건 이상.
+  - `incomplete`: 아직 미구현(`pass` 본문 없음). GREEN 전까지 허용.
+- 시그니처·모듈: `src/validation.py`, `conversion.py`, `registration.py`, `config.py`, `formatting.py`.
+- 계약 변경 시 `docs/FUNCTION_CONTRACT.md`를 먼저 갱신한 뒤 `src/`·`tests/`를 맞춘다.
+
+## TDD (엄격)
+- 사이클: **RED → GREEN → REFACTOR**. 한 번에 한 Phase만.
+- **RED**: `tests/`만 수정. 실패하는 assert를 먼저 쓴다. `src/` 구현 금지.
+- **GREEN**: RED를 통과하는 최소 코드만 `src/`에 추가. 범위 밖 리팩터 금지.
+- **REFACTOR**: GREEN 유지하며 구조만 정리. 동작·assert 변경 금지.
+- **금지**: assert 완화, `@pytest.mark.skip`, `xfail`, `pytest.raises` 대체로 우회.
+- TC 매핑: TC-1 `test_conversion.py`, TC-2 `test_validation.py`, TC-3 `test_regression.py`.
+
+## 코드 스타일
+- Python 3.10+. `src/`는 SRP·OCP(단위 추가 시 기존 변환 불변).
+- 테스트 실행: `python -m pytest` (`pyproject.toml`의 `pythonpath = ["src"]`).
+- 요청 범위 밖 파일·문서는 만들거나 고치지 않는다.
+
+## AI 응답 규칙
+- **한국어**로 답한다.
+- TDD 작업 시 **응답 첫 줄**에 Phase를 선언한다. 예: `Phase: RED (TC-2a)`
+- RED/GREEN/REFACTOR 전환은 사용자 확인 또는 명시 지시 후에만.
+- 변경 요약은 짧게; 불필요한 파일 나열·장문 회고는 피한다.
+- **git commit / push**는 사용자가 명시적으로 요청할 때만 수행한다.
+
+## 금지·주의
+- RED 단계에서 `pass`만 있는 `src/`를 채워 GREEN을 가장하지 않는다.
+- JSON/CSV 출력은 부가 기능; table 변환·입력 검증·회귀 TC가 우선.
+- Mom Test pain(재확인·오타)은 TC로 대체한다 — 수동 검증으로 TC 통과를 대신하지 않는다.

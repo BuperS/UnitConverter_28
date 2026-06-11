@@ -23,22 +23,24 @@
 
 ## 2. R-G-I-O
 
+> 입력·출력·TC 상세: [`docs/FUNCTION_CONTRACT.md`](./FUNCTION_CONTRACT.md)
+
 | | 내용 |
 |---|------|
-| **Role** | UnitConverter_28 **개발자** — Mom Test에서 드러난 "재확인·오타·비율 불신" pain을 알고, **CLI 길이 변환기**를 OCP/SRP/TDD로 구현 |
-| **Goal** | `단위:값` 한 번 입력으로 **meter/feet/yard(및 확장 단위)** 간 변환 결과를 **정확하고 재현 가능**하게 출력 — "검색 2번·재환산" 같은 **수동 루프를 코드·테스트로 대체** |
-| **Input** | `meter:2.5` 형식 문자열; (추가) JSON/YAML 비율 설정; (추가) `1 cubit = 0.4572 meter` 동적 등록; 출력 포맷 선택 |
-| **Output** | 모든 지원 단위 변환값(표/JSON/CSV); 잘못된 입력 시 **명확한 오류 메시지** (음수·형식·없는 단위) |
+| **Role** | UnitConverter_28 **개발자** — Mom Test pain을 알고 **CLI 길이 변환기** 구현; OCP/SRP/TDD는 **구현·검증 수단** ([함수 계약 §5](./FUNCTION_CONTRACT.md#5-role설계-제약-런타임-계약-밖)) |
+| **Goal** | `단위:값` 한 번 입력으로 **meter/feet/yard(기본) + 확장 단위(F3/F4)** 간 변환을 **정확·재현 가능**하게 출력 — 수동 재확인 루프를 **코드·TC로 대체** |
+| **Input** | **(필수)** `meter:2.5` — `unit`은 registry에 등록, `value ≥ 0` (음수 거부). **(추가)** `--config` JSON/YAML, 등록 프롬프트 `1 cubit = 0.4572 meter`, `--format table\|json\|csv` (기본 `table`) |
+| **Output** | **(핵심)** registry 전 단위 변환 — table 형식, **표시 소수 1자리** (README 예시). **(추가)** json/csv. **(오류)** 형식·음수·미등록 단위 시 명확한 메시지 1건, 변환 없음 |
 
 ---
 
 ## 3. 성공 기준
 
-| # | 기준 | Mom Test 증거 연결 |
-|---|------|-------------------|
-| 1 | **변환 비율 TC 통과** (`1m = 3.28084ft`, `1m = 1.09361yd` 등) — 동일 입력에 **항상 같은 결과** | 김민수 "재확인 2번" → 비율을 테스트로 **한 번에 확정** |
-| 2 | **입력 검증 TC 통과** — 잘못된 형식·음수·없는 단위 **거부** | 박지영 "오타 → 재환산" → 잘못된 값 **진입 차단** |
-| 3 | **신규 단위 추가 시 기존 TC 전부 통과** (OCP) | 이준호 "팀장·협력사 재확인 반복" → 코드 변경 시 **회귀 테스트로 재확인 자동화** |
+| # | 기준 | Mom Test 증거 연결 | TC (함수 계약) |
+|---|------|-------------------|----------------|
+| 1 | **변환 비율 TC 통과** — 내부값 `1m→3.28084ft`, `1m→1.09361yd`; table 표시 1자리; **동일 입력 동일 결과** | 김민수 "재확인 2번" → 비율 **한 번에 확정** | [TC-1](./FUNCTION_CONTRACT.md#tc-1--변환-비율-성공-기준-1) |
+| 2 | **입력 검증 TC 통과** — 형식·음수·미등록 단위 **거부** | 박지영 "오타 → 재환산" → **진입 차단** | [TC-2](./FUNCTION_CONTRACT.md#tc-2--입력-검증-성공-기준-2) |
+| 3 | **신규 단위 추가 후 기존 TC 전부 통과** — 기존 단위 변환 결과 **불변** + OCP | 이준호 "팀장·협력사 재확인" → **회귀 TC 자동화** | [TC-3](./FUNCTION_CONTRACT.md#tc-3--ocp회귀-성공-기준-3) |
 
 ---
 
@@ -64,9 +66,9 @@
 
 ### Command (명령)
 
-- 실행: `python UnitConverter.py`
-- 입력: `meter:2.5` → 전 단위 변환 출력
-- (추가) 설정 파일 경로 지정, 출력 포맷(`table` / `json` / `csv`), 동적 단위 등록 입력
+- 실행: `python UnitConverter.py [--config PATH] [--format table|json|csv]`
+- **필수 입력:** `meter:2.5` → registry 전 단위 table 출력 (표시 소수 1자리)
+- **추가:** `--config`, 등록 프롬프트, `--format` — [함수 계약 §3](./FUNCTION_CONTRACT.md#3-cli-오케스트레이션)
 
 ### Skill (능력)
 
@@ -98,7 +100,7 @@
 | TC 작성 | Test Loop |
 | 설정 외부화 (JSON/YAML) | LoadConfigSkill |
 | 동적 단위 등록 | RegisterUnitSkill · 성공 기준 #3 |
-| JSON/CSV/표 출력 | Command (추가) — 핵심 가치 아님 |
+| JSON/CSV/표 출력 | Command (추가) — table=핵심, json/csv=부가 ([함수 계약 F5](./FUNCTION_CONTRACT.md#f5-formatoutputconversions-format--str)) |
 
 ---
 

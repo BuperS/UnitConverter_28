@@ -12,6 +12,7 @@
 | 문서 | 설명 |
 |------|------|
 | [docs/PRD.md](./docs/PRD.md) | Mom Test 기반 주제·성공 기준·범위 |
+| [docs/FUNCTION_CONTRACT.md](./docs/FUNCTION_CONTRACT.md) | 입력→출력 함수 계약·TC 스펙 |
 | [Report/](./Report/) | 인터뷰 보고서 (박지영·김민수·이준호) |
 | [Prompt/](./Prompt/) | Mom Test 인터뷰·시뮬레이션 프롬프트 |
 

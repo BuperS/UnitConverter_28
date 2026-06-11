@@ -1,0 +1,162 @@
+# 함수 계약 — UnitConverter_28
+
+> **목적:** "무엇을 입력하면 무엇이 나오는가"를 먼저 정의한다.  
+> PRD R-G-I-O·성공 기준과의 대응: [PRD §2·§3](./PRD.md#2-r-g-i-o)
+
+---
+
+## 1. 기본 레지스트리
+
+| 단위 | meter 대비 비율 |
+|------|-----------------|
+| meter | 1 (기준축) |
+| feet | 3.28084 meter당 feet |
+| yard | 1.09361 meter당 yard |
+
+- feet ↔ yard 변환은 **항상 meter 경유**.
+- F3·F4로 단위가 추가되면 레지스트리에 병합된다. 기본 3단위는 F4 미사용 시 내장값을 쓴다.
+
+---
+
+## 2. 함수 계약
+
+### F1. `validateInput(raw: str, registry) → Result`
+
+| | |
+|---|---|
+| **입력** | 사용자 원문 문자열 (예: `meter:2.5`) + 현재 단위 레지스트리 |
+| **성공** | `(unit: str, value: float)` — `value ≥ 0`, `unit`은 registry에 존재 |
+| **실패** | 오류 메시지 1건 출력 후 변환 없음 |
+
+| 실패 조건 | 출력 메시지 (예) |
+|-----------|------------------|
+| `:` 없음 | `Invalid format. Use unit:value (ex: meter:2.5)` |
+| 숫자 파싱 실패 | `Invalid number: {value_str}` |
+| **음수** (`value < 0`) | `Negative value not allowed: {value}` |
+| 미등록 단위 | `Unknown unit: {unit}` |
+
+---
+
+### F2. `convertLength(unit: str, value: float, registry) → Conversions`
+
+| | |
+|---|---|
+| **입력** | F1 성공 결과 + 레지스트리 |
+| **성공** | `{ target_unit: converted_value, ... }` — **registry의 모든 단위** |
+| **환산** | 입력값 → meter → 각 target 단위 |
+
+**내부 계산:** `float` 전체 정밀도. TC는 §4 기준으로 assert.
+
+---
+
+### F3. `registerUnit(expr: str, registry) → Registry`
+
+| | |
+|---|---|
+| **입력** | `1 cubit = 0.4572 meter` 형태 (공백 허용, 기준단위는 `meter`) |
+| **성공** | 갱신된 registry; 이후 F2에서 cubit 포함 |
+| **실패** | 파싱·비율·기준단위 오류 메시지 |
+
+**회귀 불변식 (성공 기준 #3):** F3 적용 전후, 기존 단위(meter/feet/yard)에 대한 F2 결과는 **동일**해야 한다.
+
+---
+
+### F4. `loadConfig(path: str) → Registry`
+
+| | |
+|---|---|
+| **입력** | JSON 또는 YAML 파일 경로 |
+| **성공** | 파일 비율이 반영된 registry (기본 단위와 병합·덮어쓰기 규칙은 구현 시 1곳에 고정) |
+| **실패** | 파일 없음·파싱 오류 메시지 |
+
+---
+
+### F5. `formatOutput(conversions, format) → str`
+
+| | |
+|---|---|
+| **입력** | F2 결과 + `format ∈ {table, json, csv}` |
+| **성공** | 포맷별 문자열 |
+
+| format | 규칙 |
+|--------|------|
+| **table** (기본·핵심) | `{source_value} {source_unit} = {rounded} {target_unit}` 한 줄씩; **표시 소수 1자리** (README 예시) |
+| json / csv | 추가 요구 — 핵심 가치 아님([PRD §4](./PRD.md#4-표면-문제--이번-프로젝트에서-하지-않을-것)); 내부값 또는 동일 반올림 규칙 중 하나로 통일 |
+
+**table 예시 (`meter:2.5`):**
+
+```
+2.5 meter = 2.5 meter
+2.5 meter = 8.2 feet
+2.5 meter = 2.7 yard
+```
+
+---
+
+## 3. CLI 오케스트레이션
+
+```
+python UnitConverter.py [--config PATH] [--format table|json|csv]
+```
+
+| 단계 | 입력 채널 | 함수 |
+|------|-----------|------|
+| (선택) 시작 | `--config PATH` | F4 |
+| (선택) 시작 | 프롬프트: `Register unit (Enter to skip):` → `1 cubit = 0.4572 meter` | F3 |
+| (선택) 시작 | `--format` (기본 `table`) | F5 |
+| **필수** | 프롬프트: `Insert value for converting (ex: meter:2.5):` | F1 → F2 → F5 |
+
+- **핵심 경로:** `단위:값` 1회 → table 출력.
+- config·등록·json/csv는 **추가 경로**이며 Mom Test pain(확신·재확인)의 1차 해결축이 아니다.
+
+---
+
+## 4. 테스트 스펙 (성공 기준 ↔ 계약)
+
+### TC-1 — 변환 비율 (성공 기준 #1)
+
+| ID | 입력 | assert |
+|----|------|--------|
+| TC-1a | `meter:1` → F2 내부값 | feet ≈ `3.28084`, yard ≈ `1.09361` (허용 오차 `1e-5`) |
+| TC-1b | `feet:3.28084` → meter | ≈ `1.0` |
+| TC-1c | 동일 입력 2회 | F2 결과 **완전 동일** (재현성) |
+| TC-1d | `meter:2.5` → F5 table | `8.2 feet`, `2.7 yard` 포함 (표시 1자리) |
+
+### TC-2 — 입력 검증 (성공 기준 #2)
+
+| ID | 입력 | assert |
+|----|------|--------|
+| TC-2a | `meter` (`:` 없음) | F1 실패, 형식 오류 메시지 |
+| TC-2b | `meter:abc` | F1 실패, 숫자 오류 메시지 |
+| TC-2c | `meter:-1` | F1 실패, 음수 오류 메시지 |
+| TC-2d | `cubit:1` (미등록) | F1 실패, unknown unit 메시지 |
+
+### TC-3 — OCP·회귀 (성공 기준 #3)
+
+| ID | 시나리오 | assert |
+|----|----------|--------|
+| TC-3a | F3로 cubit 등록 후 `meter:1` | TC-1a와 **동일** (기존 단위 불변) |
+| TC-3b | cubit 등록 후 `cubit:1` | meter ≈ `0.4572` |
+| TC-3c | 단위 추가 후 | **TC-1·TC-2 전체** 재실행 통과 |
+
+> OCP(기존 코드 변경 최소)는 **구조·리뷰**로 검증; 런타임 I/O 계약 밖. TC-3c가 회귀를 자동화한다.
+
+---
+
+## 5. Role·설계 제약 (런타임 계약 밖)
+
+| 항목 | 검증 방법 |
+|------|-----------|
+| OCP | 신규 단위 = registry·F3 확장; TC-3c |
+| SRP | Validate / Convert / Register / Load / Format 클래스·모듈 분리 |
+| TDD | [PRD Test Loop](./PRD.md#test-loop-테스트-루프) |
+
+---
+
+## 6. 문서 매핑
+
+| 문서 | 역할 |
+|------|------|
+| [PRD.md](./PRD.md) | Why·범위·R-G-I-O·성공 기준 |
+| 본 문서 | What — 입력·출력·TC assert |
+| [README.md](../README.md) | 실습·실행·예시 |
