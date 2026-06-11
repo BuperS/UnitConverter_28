@@ -20,6 +20,18 @@
 
 ## 2. 함수 계약
 
+> **구현 (Dual-Track):** F1~F5 → `src/entity/` (Track B) · CLI 파이프라인 → `src/boundary/cli.py` (Track A).  
+> **grid 계약:** 모든 entity 함수는 `grid: dict` → `{status, failed_lines, ...}`.
+
+| 함수 | 모듈 | Track |
+|------|------|-------|
+| F1 `validate_input` | `entity/validation.py` | B |
+| F2 `convert_length` | `entity/conversion.py` | B |
+| F3 `register_unit` | `entity/registration.py` | B |
+| F4 `load_config` | `entity/config.py` | B |
+| F5 `format_output` | `entity/formatting.py` | B |
+| CLI `run_conversion` 등 | `boundary/cli.py` | A |
+
 ### F1. `validateInput(raw: str, registry) → Result`
 
 | | |
@@ -99,12 +111,12 @@
 python UnitConverter.py [--config PATH] [--format table|json|csv]
 ```
 
-| 단계 | 입력 채널 | 함수 |
-|------|-----------|------|
-| (선택) 시작 | `--config PATH` | F4 |
-| (선택) 시작 | 프롬프트: `Register unit (Enter to skip):` → `1 cubit = 0.4572 meter` | F3 |
-| (선택) 시작 | `--format` (기본 `table`) | F5 |
-| **필수** | 프롬프트: `Insert value for converting (ex: meter:2.5):` | F1 → F2 → F5 |
+| 단계 | 입력 채널 | 함수 · 모듈 |
+|------|-----------|-------------|
+| (선택) 시작 | `--config PATH` | F4 — `entity/config.py` |
+| (선택) 시작 | 프롬프트: `Register unit (Enter to skip):` → `1 cubit = 0.4572 meter` | F3 — `entity/registration.py` |
+| (선택) 시작 | `--format` (기본 `table`) | F5 — `entity/formatting.py` |
+| **필수** | 프롬프트: `Insert value for converting (ex: meter:2.5):` | F1→F2→F5 — `boundary/cli.run_conversion` |
 
 - **핵심 경로:** `단위:값` 1회 → table 출력.
 - config·등록·json/csv는 **추가 경로**이며 Mom Test pain(확신·재확인)의 1차 해결축이 아니다.
@@ -112,6 +124,33 @@ python UnitConverter.py [--config PATH] [--format table|json|csv]
 ---
 
 ## 4. 테스트 스펙 (성공 기준 ↔ 계약)
+
+### Dual-Track 매핑
+
+| Track | Layer | Test ID | 테스트 경로 | 대상 |
+|-------|-------|---------|-------------|------|
+| **B — Logic** | entity | TC-1·2·3 | `tests/entity/` | F1~F5 단위 계약 |
+| **A — CLI** | boundary | U-* | `tests/boundary/` | CLI 오케스트레이션 |
+
+| TC | 파일 (Track B) | 함수 |
+|----|----------------|------|
+| TC-1* | `tests/entity/test_conversion.py` | `convert_length`, `format_output` |
+| TC-2* | `tests/entity/test_validation.py` | `validate_input` |
+| TC-3* | `tests/entity/test_regression.py` | `register_unit`, `convert_length` |
+| F4 | `tests/entity/test_config.py` | `load_config` |
+
+| U-ID | 파일 (Track A) | 시나리오 |
+|------|----------------|----------|
+| U-CLI-01 | `tests/boundary/test_u_cli_01.py` | 유효 입력 → table golden 출력 |
+| U-CLI-02 | `tests/boundary/test_u_cli_02.py` | 형식 오류 → fail |
+| U-REG-01 | `tests/boundary/test_u_cli_02.py` | 빈 등록 → 기본 registry |
+
+**Golden Master:** `tests/golden/*.approved.txt` · `tests/_approval.py`
+
+```bash
+python -m pytest tests/entity/ -v    # Track B
+python -m pytest tests/boundary/ -v  # Track A
+```
 
 ### TC-1 — 변환 비율 (성공 기준 #1)
 
@@ -148,7 +187,7 @@ python UnitConverter.py [--config PATH] [--format table|json|csv]
 | 항목 | 검증 방법 |
 |------|-----------|
 | OCP | 신규 단위 = registry·F3 확장; TC-3c |
-| SRP | Validate / Convert / Register / Load / Format 클래스·모듈 분리 |
+| SRP | **entity**(F1~F5 Logic) · **boundary**(CLI) 레이어 분리 |
 | TDD | [PRD Test Loop](./PRD.md#test-loop-테스트-루프) |
 
 ---

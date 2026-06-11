@@ -1,5 +1,6 @@
 # TDD RED 보고서 — TC-2a
 
+> **아카이브:** Dual-Track 적용 **전** 경로 기록. 현재: `tests/entity/test_validation.py`, `src/entity/validation.py`  
 > **Phase:** RED (TC-2a)  
 > **일자:** 2025-06-11  
 > **참조:** [FUNCTION_CONTRACT §4 TC-2](../docs/FUNCTION_CONTRACT.md#tc-2--입력-검증-성공-기준-2) · [tdd-red 커맨드](../.cursor/commands/tdd-red.md)

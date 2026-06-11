@@ -1,8 +1,8 @@
 import pytest
 
-from conversion import convert_length
-from registration import register_unit
-from validation import validate_input
+from entity.conversion import convert_length
+from entity.registration import register_unit
+from entity.validation import validate_input
 
 DEFAULT_REGISTRY = {"meter": 1.0, "feet": 3.28084, "yard": 1.09361}
 

@@ -20,14 +20,35 @@
 
 **이번 실습 범위:** 위 pain 중 **길이 환산(meter/feet/yard)을 코드·테스트로 신뢰할 수 있게 만드는 것**. 현장 앱·㎡↔평·브랜ded UI는 **하지 않음** ([PRD 표면 문제](./docs/PRD.md#4-표면-문제--이번-프로젝트에서-하지-않을-것) 참고).
 
+### Dual-Track TDD
+
+| Track | Layer | Test ID | 테스트 경로 | 설명 |
+|-------|-------|---------|-------------|------|
+| **B — Logic** | entity | TC-1·2·3 | `tests/entity/` | 변환·검증·등록·설정 (F1~F5) |
+| **A — CLI** | boundary | U-* | `tests/boundary/` | CLI 오케스트레이션 (F1→F2→F5) |
+
+```bash
+python -m pytest tests/entity/ -v    # Track B
+python -m pytest tests/boundary/ -v  # Track A
+```
+
 ### 프로젝트 구조
 ```
 UnitConverter_28/
-├── UnitConverter.py      # 메인 프로그램 (시작 코드)
+├── UnitConverter.py           # CLI 진입점 → boundary.cli
+├── src/
+│   ├── entity/                # Track B — validation, conversion, …
+│   └── boundary/              # Track A — cli 오케스트레이션
+├── tests/
+│   ├── entity/                # TC-1·2·3
+│   ├── boundary/              # U-CLI-01·02, U-REG-01
+│   ├── golden/                # Golden Master 기준 파일
+│   └── _approval.py
 ├── docs/
-│   └── PRD.md            # Mom Test 기반 요구사항
-├── Report/               # Mom Test 인터뷰 보고서
-├── Prompt/               # Mom Test 프롬프트 모음
+│   ├── PRD.md
+│   └── FUNCTION_CONTRACT.md
+├── Report/
+├── Prompt/
 └── README.md
 ```
 
@@ -111,7 +132,8 @@ deactivate
    - SRP를 만족하도록 클래스 구현
    - 입력값 검증을 위한 구현
 3. TC 구현 (0.5시간)
-   - 단위변환 기능 검증 및 입력 값 검증 TC 작성
+   - Track B: `tests/entity/` — TC-1·2·3
+   - Track A: `tests/boundary/` — U-CLI·U-REG
 4. 추가 요구사항 구현 (2시간)
    - 3개 요구사항 구현 및 TC 작성
 5. 회고 및 발표 (1시간)

@@ -72,10 +72,14 @@
 
 ### Skill (능력)
 
-- **ConvertLengthSkill:** `단위:값` → meter 기준 환산 → 전 단위 출력
-- **ValidateInputSkill:** 형식·숫자·단위 존재 여부 검사
-- **RegisterUnitSkill:** (추가) 새 단위·비율 등록 후 변환에 반영
-- **LoadConfigSkill:** (추가) JSON/YAML에서 비율 로드
+| Skill | Layer | 모듈 |
+|-------|-------|------|
+| **ValidateInputSkill** (F1) | entity | `entity/validation.py` |
+| **ConvertLengthSkill** (F2) | entity | `entity/conversion.py` |
+| **RegisterUnitSkill** (F3) | entity | `entity/registration.py` |
+| **LoadConfigSkill** (F4) | entity | `entity/config.py` |
+| **FormatOutputSkill** (F5) | entity | `entity/formatting.py` |
+| **CLI 오케스트레이션** | boundary | `boundary/cli.py` |
 
 ### Test Loop (테스트 루프)
 
@@ -85,7 +89,14 @@
 [Refactor] OCP·SRP 맞게 분리 → TC 재실행
 ```
 
-- **루프 트리거:** 단위 추가·비율 변경·입력 규칙 변경 시 **전체 TC 재실행**
+#### Dual-Track TDD
+
+| Track | Layer | Test ID | 테스트 | 구현 |
+|-------|-------|---------|--------|------|
+| **B — Logic** | entity | TC-1·2·3 | `tests/entity/` | `src/entity/` (F1~F5) |
+| **A — CLI** | boundary | U-* | `tests/boundary/` | `src/boundary/cli.py` |
+
+- **루프 트리거:** 단위 추가·비율 변경·입력 규칙 변경 시 **전체 TC 재실행** (`pytest tests/`)
 - **Mom Test 연결:** "재확인 2번·재환산·팀장 확인" → **TC 1회 실행 = 확인 1회 자동화**
 
 ---

@@ -20,7 +20,7 @@ Phase: REFACTOR-SMELL
 
 1. `src/*.py` 전체를 읽는다.
 2. `tests/` 통과 여부는 **가정하지 않는다** — 냄새는 구조 기준으로만 나열.
-3. 우선 검사 모듈: `validation.py` → `conversion.py` → `registration.py` → `config.py` → `formatting.py`.
+3. 우선 검사 모듈 (`src/entity/`): `validation.py` → `conversion.py` → `registration.py` → `config.py` → `formatting.py` · Track A: `boundary/cli.py`.
 4. `UnitConverter.py`가 `src/` 밖에 로직을 중복하면 **별도 냄새**로 표기.
 
 ---
@@ -52,7 +52,7 @@ Phase: REFACTOR-SMELL
 ## 냄새 목록
 | 우선순위 | 파일 | 냄새 | 근거 (줄·패턴) | REFACTOR 제안 |
 |----------|------|------|----------------|---------------|
-| P1 | src/validation.py | 시그니처 불일치 | … | grid 단일 인자 |
+| P1 | src/entity/validation.py | 시그니처 불일치 | … | grid 단일 인자 |
 
 ## OCP·SRP 점수 (주관)
 | 원칙 | 현재 | 목표 |

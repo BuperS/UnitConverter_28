@@ -21,7 +21,7 @@ Phase: GREEN (TC-{id})
 1. `tests/`에서 `test_tc_*` 함수를 grep — **가장 최근 추가·FAILED 상태인 TC**를 GREEN 대상으로 선택.
 2. 판별: 해당 테스트를 `pytest` 실행 — `FAILED`면 GREEN 진행, `PASSED`면 "이미 GREEN" 보고 후 종료.
 3. 동률 시 TC ID 알파벳순 **마지막 FAILED** (보통 최신 RED).
-4. 대상 모듈: TC-2→`validation.py`, TC-1→`conversion.py`/`formatting.py`, TC-3→`registration.py`/`conversion.py`.
+4. 대상 모듈 (Track B `src/entity/`): TC-2→`validation.py`, TC-1→`conversion.py`/`formatting.py`, TC-3→`registration.py`/`conversion.py`. U-*→`boundary/cli.py`.
 
 ---
 
@@ -80,11 +80,11 @@ python -m pytest tests/ -v
 Phase: GREEN (TC-2a)
 
 ## 변경
-- 파일: src/validation.py
+- 파일: src/entity/validation.py
 - 요약: grid 수신, `:` 없으면 fail + Invalid format
 
 ## 실행
-python -m pytest tests/test_validation.py::test_tc_2a_missing_colon_rejected -v
+python -m pytest tests/entity/test_validation.py::test_tc_2a_missing_colon_rejected -v
 
 ## 결과
 PASSED

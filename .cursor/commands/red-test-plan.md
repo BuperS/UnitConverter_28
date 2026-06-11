@@ -20,7 +20,7 @@ Phase: PLAN (RED)
 
 사용자에게 TC를 묻지 않는다. 아래 순서로 **다음 RED 1건**을 스스로 정한다.
 
-1. `tests/test_validation.py`, `test_conversion.py`, `test_regression.py`를 읽어 `test_tc_*` 존재 여부 확인.
+1. `tests/entity/test_validation.py`, `test_conversion.py`, `test_regression.py`를 읽어 `test_tc_*` 존재 여부 확인.
 2. `docs/FUNCTION_CONTRACT.md` §4 TC 목록과 대조 — **아직 테스트 함수가 없는 첫 TC** 선택.
 3. 동률 시 우선순위: **TC-2a→2b→2c→2d → TC-1a→1b→1c→1d → TC-3a→3b→3c**.
 4. 모든 TC에 테스트가 있으면: **가장 최근 RED의 GREEN 미완료 TC** 또는 `TC-2b`(기본)를 GREEN 대기로 표기.
@@ -38,7 +38,7 @@ Phase: PLAN (RED)
 | **TC ID** | TC-2b |
 | **성공 기준** | #2 |
 | **대상 함수** | validate_input |
-| **테스트 파일** | tests/test_validation.py |
+| **테스트 파일** | tests/entity/test_validation.py |
 | **grid (Arrange)** | `{"raw": "meter:abc", "registry": DEFAULT_REGISTRY}` |
 | **Assert 목표** | `status: fail`, `failed_lines`에 숫자 오류 |
 
@@ -66,11 +66,12 @@ Phase: PLAN (RED)
 
 ## 4. TC ↔ 파일 · 함수 매핑 (고정)
 
-| TC | 파일 | 함수 |
-|----|------|------|
-| TC-1* | `tests/test_conversion.py` | `convert_length`, `format_output` |
-| TC-2* | `tests/test_validation.py` | `validate_input` |
-| TC-3* | `tests/test_regression.py` | `register_unit`, `convert_length` |
+| TC | 파일 (Track B) | 함수 |
+|----|----------------|------|
+| TC-1* | `tests/entity/test_conversion.py` | `convert_length`, `format_output` |
+| TC-2* | `tests/entity/test_validation.py` | `validate_input` |
+| TC-3* | `tests/entity/test_regression.py` | `register_unit`, `convert_length` |
+| U-* | `tests/boundary/test_u_*.py` | `boundary/cli` (Track A) |
 
 ---
 

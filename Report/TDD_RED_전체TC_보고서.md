@@ -1,5 +1,6 @@
 # TDD RED 보고서 — 전체 TC (TC-1·2·3)
 
+> **아카이브:** Dual-Track 적용 **전** 경로 기록. 현재 SSOT: [FUNCTION_CONTRACT §4](../docs/FUNCTION_CONTRACT.md#4-테스트-스펙-성공-기준--계약)  
 > **Phase:** RED (전체 TC)  
 > **일자:** 2026-06-11  
 > **참조:** [FUNCTION_CONTRACT §4](../docs/FUNCTION_CONTRACT.md#4-테스트-스펙-성공-기준--계약) · [PRD §3](../docs/PRD.md#3-성공-기준) · [README](../README.md)

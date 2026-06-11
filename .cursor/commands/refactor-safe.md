@@ -66,7 +66,7 @@ P1: 마법 상수 산재 → constants.py 추출
 
 ## 변경
 - 추가: src/constants.py
-- 수정: src/conversion.py (import만)
+- 수정: src/entity/conversion.py (import만)
 
 ## 실행
 python -m pytest tests/ -v

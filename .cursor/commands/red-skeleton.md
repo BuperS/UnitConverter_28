@@ -91,7 +91,7 @@ python -m pytest tests/{파일}::test_tc_{id}_{slug} -v
 Phase: RED-SKELETON (TC-2b)
 
 ## 변경
-- 파일: tests/test_validation.py
+- 파일: tests/entity/test_validation.py
 - 추가/수정: test_tc_2b_invalid_number_rejected
 
 ## 실행

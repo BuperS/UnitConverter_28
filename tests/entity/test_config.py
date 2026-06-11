@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from config import DEFAULT_REGISTRY, load_config
+from entity.config import DEFAULT_REGISTRY, load_config
 
 
 def test_load_config_json_merges_registry(tmp_path):

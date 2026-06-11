@@ -42,11 +42,12 @@ grid  →  { "status": "pass" | "fail" | "incomplete", "failed_lines": [...], ..
 
 **TC ↔ 파일 매핑:**
 
-| TC | 파일 |
-|----|------|
-| TC-1* | `tests/test_conversion.py` |
-| TC-2* | `tests/test_validation.py` |
-| TC-3* | `tests/test_regression.py` |
+| TC | 파일 (Track B) |
+|----|----------------|
+| TC-1* | `tests/entity/test_conversion.py` |
+| TC-2* | `tests/entity/test_validation.py` |
+| TC-3* | `tests/entity/test_regression.py` |
+| U-* | `tests/boundary/test_u_*.py` |
 
 ---
 
@@ -55,7 +56,7 @@ grid  →  { "status": "pass" | "fail" | "incomplete", "failed_lines": [...], ..
 ```python
 import pytest
 
-from validation import validate_input
+from entity.validation import validate_input
 
 DEFAULT_REGISTRY = {"meter": 1.0, "feet": 3.28084, "yard": 1.09361}
 
@@ -76,7 +77,7 @@ def test_tc_2c_negative_value_rejected():
 **실행:**
 
 ```bash
-python -m pytest tests/test_validation.py::test_tc_2c_negative_value_rejected -v
+python -m pytest tests/entity/test_validation.py::test_tc_2c_negative_value_rejected -v
 ```
 
 **RED 완료 조건:** `FAILED` + `AssertionError` (또는 `status` 불일치). `PASSED`면 assert가 약하거나 `src/`가 이미 구현된 상태 → RED 실패.
@@ -91,11 +92,11 @@ RED 작업 후 아래 템플릿으로 보고한다.
 Phase: RED (TC-2c)
 
 ## 변경
-- 파일: tests/test_validation.py
+- 파일: tests/entity/test_validation.py
 - 추가: test_tc_2c_negative_value_rejected
 
 ## 실행
-python -m pytest tests/test_validation.py::test_tc_2c_negative_value_rejected -v
+python -m pytest tests/entity/test_validation.py::test_tc_2c_negative_value_rejected -v
 
 ## 결과
 FAILED — AssertionError: assert 'incomplete' == 'fail'
@@ -107,7 +108,7 @@ FAILED — AssertionError: assert 'incomplete' == 'fail'
 - [x] assert 완화·skip·xfail 없음
 
 ## 다음
-GREEN 지시 대기 — TC-2c 통과용 최소 구현은 src/validation.py
+GREEN 지시 대기 — TC-2c 통과용 최소 구현은 src/entity/validation.py
 ```
 
 ---

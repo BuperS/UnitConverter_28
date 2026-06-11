@@ -1,7 +1,8 @@
 # TDD RED — 전체 TC 세션 Transcript
 
 > **Export 일자:** 2026-06-11  
-> **프로젝트:** UnitConverter_28
+> **프로젝트:** UnitConverter_28  
+> **아카이브:** Dual-Track 적용 전 경로. 현재 SSOT: `docs/FUNCTION_CONTRACT.md` §4
 
 ---
 

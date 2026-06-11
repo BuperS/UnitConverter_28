@@ -57,7 +57,7 @@ assert "2.7 yard" in result["output"]
 | 상태 | 행동 |
 |------|------|
 | TC-1a GREEN **미완** | 채팅에 Golden assert **스니펫만** 출력. `tests/` 수정 금지. |
-| TC-1a GREEN **완료** | `tests/test_conversion.py`에 Golden assert **추가** (기존 assert 유지·강화). |
+| TC-1a GREEN **완료** | `tests/entity/test_conversion.py`에 Golden assert **추가** (기존 assert 유지·강화). |
 | 이미 Golden assert 존재 | "완료" 보고, 수정 없음. |
 
 ---
@@ -65,7 +65,7 @@ assert "2.7 yard" in result["output"]
 ## 5. pytest 실행 (TC 존재 시)
 
 ```bash
-python -m pytest tests/test_conversion.py -v -k "tc_1"
+python -m pytest tests/entity/test_conversion.py -v -k "tc_1"
 ```
 
 ---
@@ -82,10 +82,10 @@ Phase: GOLDEN (TC-1a)
 | yard | 1.09361 ±1e-5 |
 
 ## 변경
-- 파일: tests/test_conversion.py (또는 없음 — 스니펫만)
+- 파일: tests/entity/test_conversion.py (또는 없음 — 스니펫만)
 
 ## 실행
-python -m pytest tests/test_conversion.py -v -k tc_1a
+python -m pytest tests/entity/test_conversion.py -v -k tc_1a
 
 ## 결과
 PASSED / 선행 GREEN 필요

@@ -39,21 +39,30 @@ grid → { "status": "pass"|"fail"|"incomplete", "failed_lines": [...], ... }
 TC-2a → 2b → 2c → 2d → TC-1a → 1b → 1c → 1d → TC-3a → 3b → 3c
 ```
 
-| TC | 파일 | 성공 기준 |
-|----|------|-----------|
-| TC-1* | `tests/test_conversion.py` | #1 비율 |
-| TC-2* | `tests/test_validation.py` | #2 검증 |
-| TC-3* | `tests/test_regression.py` | #3 OCP |
+| TC | 파일 (Track B) | 성공 기준 |
+|----|----------------|-----------|
+| TC-1* | `tests/entity/test_conversion.py` | #1 비율 |
+| TC-2* | `tests/entity/test_validation.py` | #2 검증 |
+| TC-3* | `tests/entity/test_regression.py` | #3 OCP |
+| U-* | `tests/boundary/test_u_*.py` | CLI 오케스트레이션 |
 
-## 모듈 매핑
+## Dual-Track
+
+| Track | Layer | 구현 | 테스트 |
+|-------|-------|------|--------|
+| **B — Logic** | entity | `src/entity/` | `tests/entity/` |
+| **A — CLI** | boundary | `src/boundary/cli.py` | `tests/boundary/` |
+
+## 모듈 매핑 (Track B — entity)
 
 | 모듈 | 함수 |
 |------|------|
-| `src/validation.py` | `validate_input` |
-| `src/conversion.py` | `convert_length` |
-| `src/registration.py` | `register_unit` |
-| `src/config.py` | `load_config` |
-| `src/formatting.py` | `format_output` |
+| `src/entity/validation.py` | `validate_input` |
+| `src/entity/conversion.py` | `convert_length` |
+| `src/entity/registration.py` | `register_unit` |
+| `src/entity/config.py` | `load_config` |
+| `src/entity/formatting.py` | `format_output` |
+| `src/boundary/cli.py` | `run_conversion`, `build_registry`, `main` |
 
 ## 응답 규칙
 

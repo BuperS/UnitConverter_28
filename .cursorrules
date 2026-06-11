@@ -12,7 +12,8 @@
   - `pass`: 계약 충족. 부가 데이터(변환값·메시지)는 별도 키로 반환 가능.
   - `fail`: 검증·파싱·미등록 단위 등 계약 위반. `failed_lines`에 사유 1건 이상.
   - `incomplete`: 아직 미구현(`pass` 본문 없음). GREEN 전까지 허용.
-- 시그니처·모듈: `src/validation.py`, `conversion.py`, `registration.py`, `config.py`, `formatting.py`.
+- **Dual-Track:** Track B(entity)=F1~F5 Logic · Track A(boundary)=CLI 오케스트레이션.
+- 시그니처·모듈: `src/entity/` (`validation`, `conversion`, `registration`, `config`, `formatting`), `src/boundary/cli.py`.
 - 계약 변경 시 `docs/FUNCTION_CONTRACT.md`를 먼저 갱신한 뒤 `src/`·`tests/`를 맞춘다.
 
 ## TDD (엄격)
@@ -21,7 +22,7 @@
 - **GREEN**: RED를 통과하는 최소 코드만 `src/`에 추가. 범위 밖 리팩터 금지.
 - **REFACTOR**: GREEN 유지하며 구조만 정리. 동작·assert 변경 금지.
 - **금지**: assert 완화, `@pytest.mark.skip`, `xfail`, `pytest.raises` 대체로 우회.
-- TC 매핑: TC-1 `test_conversion.py`, TC-2 `test_validation.py`, TC-3 `test_regression.py`.
+- TC 매핑 (Track B): TC-1 `tests/entity/test_conversion.py`, TC-2 `tests/entity/test_validation.py`, TC-3 `tests/entity/test_regression.py`. Track A: `tests/boundary/test_u_*.py`.
 
 ## 코드 스타일
 - Python 3.10+. `src/`는 SRP·OCP(단위 추가 시 기존 변환 불변).

@@ -2,7 +2,8 @@
 
 > **Export 일자:** 2025-06-11  
 > **세션 ID:** [cc82dc9e-9918-4a9b-bfb5-b0f591cc516c](cc82dc9e-9918-4a9b-bfb5-b0f591cc516c)  
-> **프로젝트:** UnitConverter_28
+> **프로젝트:** UnitConverter_28  
+> **아카이브:** Dual-Track 적용 전 경로. 현재 SSOT: `docs/FUNCTION_CONTRACT.md` §4
 
 ---
 
